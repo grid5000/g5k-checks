@@ -69,7 +69,7 @@ module G5kChecks
 
       if conf['mode'] != 'api' && !conf['no-wait-deploy']
         # Waiting for kadeploy to end its deployment before starting the tests
-        hostname = Socket.gethostname
+        hostname = `hostname -f`.strip
         state = get_kadeploy_state(hostname)
         wait_states = %w[deploying rebooting powering]
         success_states = %w[deployed rebooted powered]

@@ -12,7 +12,7 @@ Ohai.plugin(:G5k) do
 
     conf = RSpec.configuration.node.conf
 
-    hostname = Socket.gethostname
+    hostname = `hostname -f`.strip
     node_uid, site_uid, _grid_uid, _ltd = hostname.split('.')
     infos[:node_uid] = node_uid
     infos[:site_uid] = site_uid
