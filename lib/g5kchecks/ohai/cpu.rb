@@ -203,18 +203,24 @@ Ohai.plugin(:Cpu) do
     end
 
     # :turboboost_enabled
-    if cpu[:pstate_driver] == 'intel_pstate' || cpu[:pstate_driver] == 'intel_cpufreq'
-      cpu[:turboboost_enabled] = begin
-                                   fileread('/sys/devices/system/cpu/intel_pstate/no_turbo') == '0'
-                                 rescue StandardError
-                                   false
-                                 end
-    elsif cpu[:pstate_driver] == 'acpi-cpufreq'
-      cpu[:turboboost_enabled] = begin
-                                   fileread('/sys/devices/system/cpu/cpufreq/boost') == '1'
-                                 rescue StandardError
-                                   false
-                                 end
+    if arch == 'x86_64'
+      # no fallback on sysfs: a broken cpupower must show up as a failed check,
+      # raising here would discard the whole cpu plugin
+      begin
+        cpupower = shell_out('cpupower frequency-info')
+        raise "cpupower frequency-info: #{cpupower.exitstatus}" if cpupower.error?
+
+        boost = cpupower.stdout.match(/boost state support:\s*Supported:\s*(yes|no)\s*Active:\s*(yes|no)/i)
+        raise 'cpupower frequency-info: no boost state support section' if boost.nil?
+
+        cpu[:turboboost_enabled] = boost[1].casecmp?('yes') && boost[2].casecmp?('yes')
+      rescue StandardError
+        cpu[:turboboost_enabled] = nil
+      end
+    elsif arch == 'aarch64'
+      # cpupower prints no boost section outside x86
+      boost_file = '/sys/devices/system/cpu/cpufreq/boost'
+      cpu[:turboboost_enabled] = File.exist?(boost_file) && fileread(boost_file) == '1'
     else
       cpu[:turboboost_enabled] = false
     end
