@@ -1,3 +1,11 @@
+g5k-checks (0.12.6) unstable; urgency=low
+
+  * [5eb2025] [disk] use smartctl to detect storage type behind a hardware RAID controller
+  * [5bdb63c] Use cpupower command for x86 arch case to detect turboboost
+  * [169c831] [turboboost] Remove old detection method, separate in two case (x86, arm64), change cpupower command detection method (loop to direct regex)
+
+ -- Colin Regal-Mezin <colin.regal-mezin@inria.fr>  Mon, 02 Nov 2026 14:09:19 +0100
+
 g5k-checks (0.12.5) unstable; urgency=low
 
   * [2631007] [gpu] update name for MI300X in gpu memory condition
