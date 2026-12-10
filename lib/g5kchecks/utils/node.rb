@@ -36,7 +36,7 @@ module Grid5000
 
     def initialize(conf)
       @conf = conf
-      @hostname = Socket.gethostname
+      @hostname = `hostname -f`.strip
       @node_uid, @site_uid, @grid_uid, @ltd = hostname.split('.')
       @cluster_uid = @node_uid.split('-')[0]
       @ohai_description = nil
